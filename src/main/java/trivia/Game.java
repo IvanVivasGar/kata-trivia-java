@@ -2,15 +2,13 @@ package trivia;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.List;
 
 // REFACTOR ME
 public class Game implements IGame {
    private static final int BOARD_SIZE = 12;
    private static final int WINNING_COINS = 6;
-   ArrayList players = new ArrayList();
-   int[] positions = new int[6];
-   int[] coins = new int[6];
-   boolean[] inPenaltyBox = new boolean[6];
+   List<Player> players = new ArrayList<>();
 
    LinkedList popQuestions = new LinkedList();
    LinkedList scienceQuestions = new LinkedList();
@@ -38,10 +36,7 @@ public class Game implements IGame {
    }
 
    public boolean add(String playerName) {
-      positions[howManyPlayers()] = 1;
-      coins[howManyPlayers()] = 0;
-      inPenaltyBox[howManyPlayers()] = false;
-      players.add(playerName);
+      players.add(new Player(playerName));
 
       System.out.println(playerName + " was added");
       System.out.println("They are player number " + players.size());
@@ -53,18 +48,19 @@ public class Game implements IGame {
    }
 
    public void roll(int roll) {
-      System.out.println(players.get(currentPlayer) + " is the current player");
+      Player player = players.get(currentPlayer);
+      System.out.println(player + " is the current player");
       System.out.println("They have rolled a " + roll);
 
-      if (inPenaltyBox[currentPlayer]) {
+      if (player.isInPenaltyBox()) {
          if (roll % 2 != 0) {
             isGettingOutOfPenaltyBox = true;
 
-            System.out.println(players.get(currentPlayer) + " is getting out of the penalty box");
+            System.out.println(player + " is getting out of the penalty box");
             movePlayer(roll);
             askQuestion();
          } else {
-            System.out.println(players.get(currentPlayer) + " is not getting out of the penalty box");
+            System.out.println(player + " is not getting out of the penalty box");
             isGettingOutOfPenaltyBox = false;
          }
 
@@ -77,12 +73,14 @@ public class Game implements IGame {
    }
 
    private void movePlayer(int roll) {
-      positions[currentPlayer] = positions[currentPlayer] + roll;
-      if (positions[currentPlayer] > BOARD_SIZE) positions[currentPlayer] = positions[currentPlayer] - BOARD_SIZE;
+      Player player = players.get(currentPlayer);
+      int newPos = player.getPosition() + roll;
+      if (newPos > BOARD_SIZE) newPos = newPos - BOARD_SIZE;
+      player.setPosition(newPos);
 
-      System.out.println(players.get(currentPlayer)
+      System.out.println(player
                          + "'s new location is "
-                         + positions[currentPlayer]);
+                         + player.getPosition());
       System.out.println("The category is " + currentCategory());
    }
 
@@ -99,26 +97,28 @@ public class Game implements IGame {
 
 
    private String currentCategory() {
-      if (positions[currentPlayer] - 1 == 0) return "Pop";
-      if (positions[currentPlayer] - 1 == 4) return "Pop";
-      if (positions[currentPlayer] - 1 == 8) return "Pop";
-      if (positions[currentPlayer] - 1 == 1) return "Science";
-      if (positions[currentPlayer] - 1 == 5) return "Science";
-      if (positions[currentPlayer] - 1 == 9) return "Science";
-      if (positions[currentPlayer] - 1 == 2) return "Sports";
-      if (positions[currentPlayer] - 1 == 6) return "Sports";
-      if (positions[currentPlayer] - 1 == 10) return "Sports";
+      Player player = players.get(currentPlayer);
+      if (player.getPosition() - 1 == 0) return "Pop";
+      if (player.getPosition() - 1 == 4) return "Pop";
+      if (player.getPosition() - 1 == 8) return "Pop";
+      if (player.getPosition() - 1 == 1) return "Science";
+      if (player.getPosition() - 1 == 5) return "Science";
+      if (player.getPosition() - 1 == 9) return "Science";
+      if (player.getPosition() - 1 == 2) return "Sports";
+      if (player.getPosition() - 1 == 6) return "Sports";
+      if (player.getPosition() - 1 == 10) return "Sports";
       return "Rock";
    }
 
    public boolean handleCorrectAnswer() {
-      if (inPenaltyBox[currentPlayer]) {
+      Player player = players.get(currentPlayer);
+      if (player.isInPenaltyBox()) {
          if (isGettingOutOfPenaltyBox) {
             System.out.println("Answer was correct!!!!");
-            coins[currentPlayer]++;
-            System.out.println(players.get(currentPlayer)
+            player.addCoin();
+            System.out.println(player
                                + " now has "
-                               + coins[currentPlayer]
+                               + player.getCoins()
                                + " Gold Coins.");
 
             boolean winner = didPlayerWin();
@@ -136,10 +136,10 @@ public class Game implements IGame {
       } else {
 
          System.out.println("Answer was corrent!!!!");
-         coins[currentPlayer]++;
-         System.out.println(players.get(currentPlayer)
+         player.addCoin();
+         System.out.println(player
                             + " now has "
-                            + coins[currentPlayer]
+                            + player.getCoins()
                             + " Gold Coins.");
 
          boolean winner = didPlayerWin();
@@ -151,9 +151,10 @@ public class Game implements IGame {
    }
 
    public boolean wrongAnswer() {
+      Player player = players.get(currentPlayer);
       System.out.println("Question was incorrectly answered");
-      System.out.println(players.get(currentPlayer) + " was sent to the penalty box");
-      inPenaltyBox[currentPlayer] = true;
+      System.out.println(player + " was sent to the penalty box");
+      player.setInPenaltyBox(true);
 
       currentPlayer++;
       if (currentPlayer == players.size()) currentPlayer = 0;
@@ -162,6 +163,7 @@ public class Game implements IGame {
 
 
    private boolean didPlayerWin() {
-      return !(coins[currentPlayer] == WINNING_COINS);
+      Player player = players.get(currentPlayer);
+      return !(player.getCoins() == WINNING_COINS);
    }
 }
