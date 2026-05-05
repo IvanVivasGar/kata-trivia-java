@@ -1,7 +1,6 @@
 package trivia;
 
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
 
 // REFACTOR ME
@@ -10,25 +9,12 @@ public class Game implements IGame {
    private static final int WINNING_COINS = 6;
    List<Player> players = new ArrayList<>();
 
-   LinkedList popQuestions = new LinkedList();
-   LinkedList scienceQuestions = new LinkedList();
-   LinkedList sportsQuestions = new LinkedList();
-   LinkedList rockQuestions = new LinkedList();
+   QuestionDeck deck = new QuestionDeck();
 
    int currentPlayer = 0;
    boolean isGettingOutOfPenaltyBox;
 
    public Game() {
-      for (int i = 0; i < 50; i++) {
-         popQuestions.addLast("Pop Question " + i);
-         scienceQuestions.addLast(("Science Question " + i));
-         sportsQuestions.addLast(("Sports Question " + i));
-         rockQuestions.addLast(createRockQuestion(i));
-      }
-   }
-
-   public String createRockQuestion(int index) {
-      return "Rock Question " + index;
    }
 
    public boolean hasEnoughPlayers() {
@@ -53,23 +39,28 @@ public class Game implements IGame {
       System.out.println("They have rolled a " + roll);
 
       if (player.isInPenaltyBox()) {
-         if (roll % 2 != 0) {
-            isGettingOutOfPenaltyBox = true;
-
-            System.out.println(player + " is getting out of the penalty box");
-            movePlayer(roll);
-            askQuestion();
-         } else {
-            System.out.println(player + " is not getting out of the penalty box");
-            isGettingOutOfPenaltyBox = false;
-         }
-
+         handlePenaltyBoxTurn(player, roll);
       } else {
+         handleNormalTurn(player, roll);
+      }
+   }
 
+   private void handlePenaltyBoxTurn(Player player, int roll) {
+      if (roll % 2 != 0) {
+         isGettingOutOfPenaltyBox = true;
+
+         System.out.println(player + " is getting out of the penalty box");
          movePlayer(roll);
          askQuestion();
+      } else {
+         System.out.println(player + " is not getting out of the penalty box");
+         isGettingOutOfPenaltyBox = false;
       }
+   }
 
+   private void handleNormalTurn(Player player, int roll) {
+      movePlayer(roll);
+      askQuestion();
    }
 
    private void movePlayer(int roll) {
@@ -85,14 +76,7 @@ public class Game implements IGame {
    }
 
    private void askQuestion() {
-      if (currentCategory() == "Pop")
-         System.out.println(popQuestions.removeFirst());
-      if (currentCategory() == "Science")
-         System.out.println(scienceQuestions.removeFirst());
-      if (currentCategory() == "Sports")
-         System.out.println(sportsQuestions.removeFirst());
-      if (currentCategory() == "Rock")
-         System.out.println(rockQuestions.removeFirst());
+      System.out.println(deck.nextQuestion(currentCategory()));
    }
 
 
