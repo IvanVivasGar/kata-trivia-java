@@ -1,30 +1,3 @@
-# Reporte de Refactorización y Entrega: Trivia Kata
-
-## Resumen de Refactorización (Java original)
-Durante el desarrollo del taller, realizamos iterativamente las siguientes limpiezas en la lógica principal:
-
-1. **Identificación y Eliminación de Olores de Código**: 
-   - Eliminamos las variables poco descriptivas (`places` -> `positions`, `purses` -> `coins`).
-   - Reemplazamos los "números mágicos" del código con las constantes `BOARD_SIZE` (12) y `WINNING_COINS` (6).
-
-2. **Aplicación del Principio de Responsabilidad Única (SRP)**:
-   - Creamos la clase `Player` para encapsular la posición, el número de monedas y el estado de la penalización de un jugador, eliminando el anti-patrón de arrays paralelos.
-   - Extraímos la clase `QuestionDeck` para gestionar todo el ciclo de vida de los mazos de preguntas de manera independiente.
-   - Refactorizamos la lógica del método principal `roll()`, extrayendo las funciones granulares `handle_penalty_box_turn` y `handle_normal_turn`.
-
-3. **Resolución de Bugs y Typos**:
-   - Se corrigió la palabra "corrent" por "correct" en las respuestas válidas.
-   - **Bug Silencioso Resuelto:** Se solucionó el problema crítico en el que un jugador que salía de la caja de penalización no era reseteado formalmente en sus estados persistentes, esto se hizo mediante la adición de la instrucción booleana (`in_penalty_box = False`) tras un intento de escape exitoso.
-
-4. **Facilidad ante Cambios (Nuevos Requisitos)**:
-   - Gracias a que el código quedó completamente desacoplado, integrar la nueva categoría "Geography" consistió únicamente en modificar la asignación mediante el operador módulo `(position - 1) % 5` y registrar una nueva lista, lo que no alteró en absoluto la mecánica subyacente del juego ni el control de turnos.
-
----
-
-## Código Final Traducido (Python 3)
-A continuación, se presenta el código refactorizado y portado a Python con sus tres clases principales (`Player`, `QuestionDeck`, `Game`) y el runner del juego.
-
-```python
 from typing import List
 from collections import deque
 import random
@@ -200,4 +173,3 @@ if __name__ == '__main__':
             not_a_winner = game.wrong_answer()
         else:
             not_a_winner = game.handle_correct_answer()
-```
