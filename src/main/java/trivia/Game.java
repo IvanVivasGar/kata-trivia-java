@@ -82,16 +82,12 @@ public class Game implements IGame {
 
    private String currentCategory() {
       Player player = players.get(currentPlayer);
-      if (player.getPosition() - 1 == 0) return "Pop";
-      if (player.getPosition() - 1 == 4) return "Pop";
-      if (player.getPosition() - 1 == 8) return "Pop";
-      if (player.getPosition() - 1 == 1) return "Science";
-      if (player.getPosition() - 1 == 5) return "Science";
-      if (player.getPosition() - 1 == 9) return "Science";
-      if (player.getPosition() - 1 == 2) return "Sports";
-      if (player.getPosition() - 1 == 6) return "Sports";
-      if (player.getPosition() - 1 == 10) return "Sports";
-      return "Rock";
+      int categoryIndex = (player.getPosition() - 1) % 5;
+      if (categoryIndex == 0) return "Pop";
+      if (categoryIndex == 1) return "Science";
+      if (categoryIndex == 2) return "Sports";
+      if (categoryIndex == 3) return "Rock";
+      return "Geography";
    }
 
    public boolean handleCorrectAnswer() {

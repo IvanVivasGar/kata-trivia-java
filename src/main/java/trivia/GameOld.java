@@ -15,6 +15,7 @@ public class GameOld implements IGame {
    LinkedList scienceQuestions = new LinkedList();
    LinkedList sportsQuestions = new LinkedList();
    LinkedList rockQuestions = new LinkedList();
+   LinkedList geographyQuestions = new LinkedList();
 
    int currentPlayer = 0;
    boolean isGettingOutOfPenaltyBox;
@@ -25,6 +26,7 @@ public class GameOld implements IGame {
          scienceQuestions.addLast(("Science Question " + i));
          sportsQuestions.addLast(("Sports Question " + i));
          rockQuestions.addLast(createRockQuestion(i));
+         geographyQuestions.addLast(("Geography Question " + i));
       }
    }
 
@@ -93,23 +95,21 @@ public class GameOld implements IGame {
       if (currentCategory() == "Science")
          System.out.println(scienceQuestions.remove(0));
       if (currentCategory() == "Sports")
-         System.out.println(sportsQuestions.remove(0));
+         System.out.println(sportsQuestions.removeFirst());
       if (currentCategory() == "Rock")
-         System.out.println(rockQuestions.remove(0));
+         System.out.println(rockQuestions.removeFirst());
+      if (currentCategory() == "Geography")
+         System.out.println(geographyQuestions.removeFirst());
    }
 
 
    private String currentCategory() {
-      if (places[currentPlayer] - 1 == 0) return "Pop";
-      if (places[currentPlayer] - 1 == 4) return "Pop";
-      if (places[currentPlayer] - 1 == 8) return "Pop";
-      if (places[currentPlayer] - 1 == 1) return "Science";
-      if (places[currentPlayer] - 1 == 5) return "Science";
-      if (places[currentPlayer] - 1 == 9) return "Science";
-      if (places[currentPlayer] - 1 == 2) return "Sports";
-      if (places[currentPlayer] - 1 == 6) return "Sports";
-      if (places[currentPlayer] - 1 == 10) return "Sports";
-      return "Rock";
+      int categoryIndex = (places[currentPlayer] - 1) % 5;
+      if (categoryIndex == 0) return "Pop";
+      if (categoryIndex == 1) return "Science";
+      if (categoryIndex == 2) return "Sports";
+      if (categoryIndex == 3) return "Rock";
+      return "Geography";
    }
 
    public boolean handleCorrectAnswer() {
@@ -123,6 +123,7 @@ public class GameOld implements IGame {
                                + " Gold Coins.");
 
             boolean winner = didPlayerWin();
+            inPenaltyBox[currentPlayer] = false;
             currentPlayer++;
             if (currentPlayer == players.size()) currentPlayer = 0;
 
@@ -135,7 +136,7 @@ public class GameOld implements IGame {
 
       } else {
 
-         System.out.println("Answer was corrent!!!!");
+         System.out.println("Answer was correct!!!!");
          purses[currentPlayer]++;
          System.out.println(players.get(currentPlayer)
                             + " now has "
